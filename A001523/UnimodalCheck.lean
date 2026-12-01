@@ -55,8 +55,96 @@ theorem telescope (p q b : Nat → Nat) (emptyPeak : q 0 = 0)
     have h := bands t
     omega
 
+def addCoin (v : Nat → Nat) (c : Nat) (n : Nat) : Nat :=
+  if h : c+1 ≤ n then v n + addCoin v c (n-(c+1)) else v n
+termination_by n
+decreasing_by omega
+
+def extI (f : Nat → Nat) (t : Int) : Nat :=
+  if t < 0 then 0 else f t.toNat
+
+theorem coin_peel (v : Nat → Nat) (c : Nat) (t : Int) :
+    extI (addCoin v c) t = extI v t + extI (addCoin v c) (t-(c : Int)-1) := by
+  by_cases before : t < 0
+  · have prev : t-(c : Int)-1 < 0 := by omega
+    simp [extI, before, prev]
+  · by_cases prev : t-(c : Int)-1 < 0
+    · have miss : ¬ c+1 ≤ t.toNat := by omega
+      simp only [extI, if_neg before, if_pos prev, Nat.add_zero]
+      rw [addCoin]
+      simp [miss]
+    · have fits : c+1 ≤ t.toNat := by omega
+      have index : (t-(c : Int)-1).toNat = t.toNat - (c+1) := by omega
+      simp only [extI, if_neg before, if_neg prev, index]
+      rw [addCoin]
+      simp [fits]
+
+-- Two independent copies of the denominations 1,...,k.
+def evenP : Nat → Nat → Nat
+  | 0 => fun n => if n = 0 then 1 else 0
+  | k+1 => addCoin (addCoin (evenP k) k) k
+
+-- One additional copy of the denomination k+1.
+def oddP (k : Nat) : Nat → Nat := addCoin (evenP k) k
+
+def peak (m : Int) : Nat → Nat
+  | 0 => 0
+  | k+1 => extI (oddP k) (m-(k : Int)-1)
+
+def band (m : Int) (k : Nat) : Nat :=
+  extI (evenP k) (m-(k : Int)-k) + extI (oddP k) (m-(k : Int)-k-1)
+
+theorem peak_band_identity (m : Int) (k : Nat) :
+    peak m k + band m k = peak (m+1) (k+1) := by
+  cases k with
+  | zero =>
+    change 0 + (extI (evenP 0) (m-0-0) + extI (oddP 0) (m-0-0-1)) =
+      extI (oddP 0) (m+1-0-1)
+    have e : m+1-0-1 = m := by omega
+    rw [e]
+    simpa [oddP] using (coin_peel (evenP 0) 0 m).symm
+  | succ k =>
+    let t : Int := m-(k : Int)-1
+    have right : extI (oddP (k+1)) t = extI (evenP (k+1)) t +
+        extI (oddP (k+1)) (t-((k+1 : Nat) : Int)-1) :=
+      coin_peel (evenP (k+1)) (k+1) t
+    have left : extI (evenP (k+1)) t = extI (oddP k) t +
+        extI (evenP (k+1)) (t-(k : Int)-1) :=
+      coin_peel (oddP k) k t
+    have e1 : m-((k+1 : Nat) : Int)-((k+1 : Nat) : Int) = t-(k : Int)-1 := by
+      dsimp [t]
+      omega
+    have e2 : m-((k+1 : Nat) : Int)-((k+1 : Nat) : Int)-1 =
+        t-((k+1 : Nat) : Int)-1 := by
+      dsimp [t]
+      omega
+    have e3 : m+1-((k+1 : Nat) : Int)-1 = t := by
+      dsimp [t]
+      omega
+    change extI (oddP k) t + (extI (evenP (k+1)) (m-((k+1 : Nat) : Int)-((k+1 : Nat) : Int)) +
+      extI (oddP (k+1)) (m-((k+1 : Nat) : Int)-((k+1 : Nat) : Int)-1)) =
+      extI (oddP (k+1)) (m+1-((k+1 : Nat) : Int)-1)
+    rw [e2, e1, e3]
+    omega
+
+def coefficientU (m : Nat) : Nat := partialTotal (peak (m : Int)) (m+1)
+def coefficientB (m : Nat) : Nat := partialTotal (band (m : Int)) (m+1)
+
+-- The two coefficient sequences are represented by the partition products.
+-- Their identification with arbitrary composition counts is in the note.
+theorem all_coefficient_degrees (m : Nat) :
+    coefficientU (m+1) = coefficientU m + coefficientB m := by
+  change partialTotal (peak (((m+1 : Nat) : Int))) ((m+1)+1) =
+    partialTotal (peak (m : Int)) (m+1) + partialTotal (band (m : Int)) (m+1)
+  have shift : ((m+1 : Nat) : Int) = (m : Int)+1 := by omega
+  rw [shift]
+  exact (telescope (peak (m : Int)) (peak ((m : Int)+1)) (band (m : Int))
+    rfl (peak_band_identity (m : Int)) (m+1)).symm
+
 end UnimodalCheck
 
 #print axioms UnimodalCheck.bounded_counts
 #print axioms UnimodalCheck.numerator
 #print axioms UnimodalCheck.telescope
+
+#print axioms UnimodalCheck.all_coefficient_degrees
