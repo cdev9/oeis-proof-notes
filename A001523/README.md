@@ -13,6 +13,12 @@ Chaz Reid conjectured this identity on November 26, 2026. For example, $U(6)-U(5
 
 The generating functions used for the two sequences have antecedents in contributions by Joerg Arndt (2012) and Andrew Howroyd (2025), respectively. [A001523, December 1 OEIS export](https://github.com/oeis/oeisdata/blob/5a2bbe4e2ce4b3305cd79b97086d1bf308a33fb7/seq/A001/A001523.seq) · [A342528, same export](https://github.com/oeis/oeisdata/blob/5a2bbe4e2ce4b3305cd79b97086d1bf308a33fb7/seq/A342/A342528.seq)
 
+## Lean verification
+
+Think of a composition as a row of positive numbers with a fixed total. In the first group the numbers rise and then fall, with ties allowed. In the second group, reading every other number gives two rows that both go downhill, also allowing ties. Why should the counts be related? Raise the first tallest number in a row by one. This accounts for exactly one larger row for every smaller one. The proof pairs each leftover row with exactly one row in the second group. At size six there are 27 rows in the first group. Raising the tallest number accounts for 15 of them. The remaining 12 correspond to the 12 rows in the second group at size five.
+
+Lean 4.33.1 checked this pairing for every total from two onward. The theorem `UnimodalDifference.first_difference` counts actual lists of parts on both sides. The receipt records the Mathlib version, the file digest and Lean’s axiom report. [Standalone Lean proof](Verified.lean) · [Verification receipt](lean-verification.json)
+
 ## Generating-function proof
 
 Set $D_0=1$ and $D_k=\prod_{j=1}^k(1-x^j)$. In formal power series, $1/D_k$ counts partitions with parts at most $k$. Subtracting one from each part and conjugating shows that $x^k/D_k$ counts partitions with exactly $k$ positive parts.

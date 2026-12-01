@@ -1,0 +1,16 @@
+{
+  "scope": "Standalone local Lean kernel verification, independent of dashboard eligibility",
+  "checked_at_utc": "2026-12-01T23:37:22.004128+00:00",
+  "source": "Verified.lean",
+  "source_sha256": "22539cdfe03e697a16bc2829aabcc446b515a4992e79347b21528cc631fbc40e",
+  "source_bytes": 21897,
+  "lean_version": "Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
+  "mathlib_git_commit": "0df444a360eaa60ab8c11dca51a86af692955474",
+  "command": "lean -j1 -DwarningAsError=true Verified.lean",
+  "working_directory": "fresh temporary directory containing only Verified.lean; LEAN_PATH set to pinned Mathlib and its packages",
+  "theorem": "UnimodalDifference.first_difference",
+  "statement": "For every natural n ≥ 2, A001523(n) − A001523(n−1) = A342528(n−1). Both sequences count literal lists of parts.",
+  "exit_code": 0,
+  "stdout": "'UnimodalDifference.first_difference' depends on axioms: [propext, Classical.choice, Quot.sound]",
+  "stderr": ""
+}
