@@ -1,0 +1,22 @@
+{
+  "verified_utc": "2026-12-01T23:44:08.031480+00:00",
+  "file": "Verified.lean",
+  "source_sha256": "8b424be4679fb5758f6b6d02058787d4401df61052ee307e2e2f60059968a606",
+  "bytes": 59259,
+  "proof_kind": "One standalone Lean kernel check of the complete theorem, using only standard-library and Mathlib imports.",
+  "lean": "Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
+  "mathlib_git_commit": "0df444a360eaa60ab8c11dca51a86af692955474",
+  "exit_code": 0,
+  "checked_theorems": [
+    "KarttunenFirstDifference.complete_prefix",
+    "KarttunenFirstDifference.first_difference_at_ten",
+    "KarttunenFirstDifference.first_difference_in_OEIS"
+  ],
+  "axiom_audit_stdout": [
+    "'KarttunenFirstDifference.complete_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'KarttunenFirstDifference.first_difference_at_ten' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'KarttunenFirstDifference.first_difference_in_OEIS' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "result": "The first nine entries agree. The tenth entries are 50726876775575 and 627503752500625, respectively.",
+  "scope": "Local kernel verification. Scoreboard submission and editorial review are separate."
+}

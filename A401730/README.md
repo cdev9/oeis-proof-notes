@@ -4,6 +4,12 @@
 
 Antti Karttunen's November 2026 entries listed both values and identified the smaller one as a difference. They left its minimality open. The following finite calculation proves that the two lists agree through their first nine terms and determines the next entry in each. [A401730, pinned OEIS export](https://github.com/oeis/oeisdata/blob/5a2bbe4e2ce4b3305cd79b97086d1bf308a33fb7/seq/A401/A401730.seq) · [A401732, same export](https://github.com/oeis/oeisdata/blob/5a2bbe4e2ce4b3305cd79b97086d1bf308a33fb7/seq/A401/A401732.seq)
 
+## Lean verification
+
+Imagine two clubs that admit positive integers in increasing order. Both clubs start with the same rule about prime factors. Each then calculates two numbers from those factors. The first club admits an integer if one result divides the other evenly. The second requires the two results to be equal. Every member of the second club also belongs to the first. The question was how far down their membership lists you can read before the names differ.
+
+Lean checked that the first nine entries agree. At entry ten, the first club admits 50,726,876,775,575. At that number, its two results are 135,504 and 67,752, exactly a factor of two apart. The second club’s tenth member is 627,503,752,500,625. The proof shows why only fourteen primes could matter below this cutoff and checks every remaining possibility, ruling out an earlier difference. [Standalone Lean proof](Verified.lean) · [Verification receipt](lean-verification.json)
+
 ## Definitions
 
 Both lists include 1. For any other candidate, write $k=\prod_{p\in S}p^{e_p}$ over its distinct prime factors and require $1\leq e_p<p$ for each $p\in S$. Set
