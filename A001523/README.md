@@ -59,14 +59,14 @@ Raise the first maximum of a unimodal composition of $n-1$ by one. The result is
 
 Write a composition of $n$ as $L^{\mathrm{rev}},k+1,R$ by cutting at its first maximum and reversing the portion on its left. Now $L$ and $R$ are partitions, with parts at most $k$ and $k+1$, respectively. For $k\ge1$, the composition is in the image exactly when $R$ has no part $k+1$ and $L$ has no part $k$. Under these conditions lowering the peak leaves it the first maximum. A second peak in $R$ or a part $k$ in $L$ prevents this inversion. For $k=0$ and $n\ge2$ the composition is all ones, and $R$ contains a second peak.
 
-For a partition $P$ with parts at most $r$, write $E_r(P)$ for the length-$r$ partition whose $j$th part is $1+\#\{p\in P:p\ge j\}$, counting parts with multiplicity. This conjugates $P$, pads with zeros to length $r$, and adds one to each entry. Its size is $|P|+r$, and its inverse subtracts one, drops zero parts, and conjugates. This includes $E_0(\varnothing)=\varnothing$.
+For a partition $P$ with parts at most $r$, let $E_r(P)$ be a partition of length $r$. Its part at position $j$ is one plus the number of parts of $P$ that are at least $j$, counting repetitions. This conjugates $P$, pads with zeros to length $r$, and adds one to each entry. Its size is $|P|+r$, and its inverse subtracts one, drops zero parts, and conjugates. This includes $E_0(\varnothing)=\varnothing$.
 
 For a composition outside the image, remove its distinguished peak and construct the odd and even subsequences of the output as follows. Deleting a part in the table means deleting one copy.
 
 | Condition | Odd-position partition | Even-position partition | Output length |
 | --- | --- | --- | --- |
-| $R$ contains $k+1$ | $E_{k+1}(R\setminus\{k+1\})$ | $E_k(L)$ | $2k+1$ |
-| $R$ has no $k+1$, so $L$ contains $k$ | $E_k(R)$ | $E_k(L\setminus\{k\})$ | $2k$ |
+| $R$ contains $k+1$ | Apply $E_{k+1}$ to $R$ after deleting one copy of $k+1$ | $E_k(L)$ | $2k+1$ |
+| $R$ has no $k+1$, so $L$ contains $k$ | $E_k(R)$ | Apply $E_k$ to $L$ after deleting one copy of $k$ | $2k$ |
 
 Interleave the indicated partitions, starting with the odd-position partition. In the first row the two removed parts total $2k+2$ and the transforms add back $2k+1$. In the second row the removed parts total $2k+1$ and the transforms add back $2k$. Either construction gives a composition of $n-1$.
 

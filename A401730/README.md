@@ -12,27 +12,25 @@ Lean checked that the first nine entries agree. At entry ten, the first club adm
 
 ## Definitions
 
-Both lists include 1. For any other candidate, write $k=\prod_{p\in S}p^{e_p}$ over its distinct prime factors and require $1\leq e_p<p$ for each $p\in S$. Set
+Both lists include 1. For any other candidate, write $k=\prod_{p\in S}p^{e_p}$ over its distinct prime factors and require $1\leq e_p<p$ for each $p\in S$. Let $P(t)$ be the product of all primes strictly smaller than $t$. For example, $P(5)=2\cdot 3=6$ and $P(2)=1$ (the empty product). Set
 
-$$
-R=\prod_{p\in S}p,\qquad
-U=\sum_{p\in S}e_p\frac{R}{p},\qquad
-V=\sum_{p\in S}e_p\!\!\prod_{\substack{q<p\\ q\text{ prime}}}q.
-$$
+```math
+R=\prod_{p\in S}p,\qquad U=\sum_{p\in S}e_p\frac{R}{p},\qquad V=\sum_{p\in S}e_p P(p).
+```
 
-Here $U/R=\sum_{p\in S}e_p/p$ is already in lowest terms. Indeed, modulo each $p\in S$ only the term $e_p R/p$ survives, and it is nonzero. Thus $U$ is A083345$(k)$ and $V$ is A276085$(k)$. The tests for A401730 and A401732 are $V\mid U$ and $V=U$, respectively.
+Here $U/R=\sum_{p\in S}e_p/p$ is already in lowest terms. Indeed, modulo each $p\in S$ only the term $e_p R/p$ survives, and it is nonzero. Thus $U$ and $V$ are the values of OEIS sequences A083345 and A276085 at $k$, respectively. The tests for A401730 and A401732 are $V\mid U$ and $V=U$, respectively.
 
 ## Finite cutoff
 
-Take $M=627{,}503{,}752{,}500{,}625$. The product of the first 14 primes is $43\#=13{,}082{,}761{,}331{,}670{,}030>13M$. Therefore any $k\le M$ has at most 13 distinct prime factors. Since every $e_p/p<1$,
+Take $M=627{,}503{,}752{,}500{,}625$. The product of the first 14 primes is $P(47)=13{,}082{,}761{,}331{,}670{,}030>13M$. Therefore any $k\le M$ has at most 13 distinct prime factors. Since every $e_p/p<1$,
 
-$$
-U < |S|R \le 13M <43\#.
-$$
+```math
+U < \lvert S\rvert R \le 13M < P(47).
+```
 
-If $S$ contained a prime at least 47, its contribution to $V$ would be at least $43\#$. That would give $V>U>0$, excluding $k$ from both lists. Thus every eligible $k\le M$ uses only primes through 43.
+If $S$ contained a prime at least 47, its contribution to $V$ would be at least $P(47)$. That would give $V>U>0$, excluding $k$ from both lists. Thus every eligible $k\le M$ uses only primes through 43.
 
-For each nonempty subset $S$ of these primes with at most 13 elements, the verifier computes its radical $R$. If $R>M$, the support is too large. If $\sum_{p\in S}\prod_{q<p,\,q\text{ prime}} q\ge |S|R$, every choice of exponents gives $V\ge |S|R>U$ and the support can also be discarded. For each remaining support, the verifier enumerates each $1\le e_p<p$ whose product of prime powers is at most $M$. Every admissible factorization occurs once by uniqueness of prime factorization.
+For each nonempty subset $S$ of these primes with at most 13 elements, the verifier computes its radical $R$. If $R>M$, the support is too large. If $\sum_{p\in S}P(p)\ge \lvert S\rvert R$, every choice of exponents gives $V\ge |S|R>U$ and the support can also be discarded. For each remaining support, the verifier enumerates each $1\le e_p<p$ whose product of prime powers is at most $M$. Every admissible factorization occurs once by uniqueness of prime factorization.
 
 ## Computational certificate
 
@@ -56,4 +54,4 @@ The first nine rows have $U=V$. The tenth has $U=2V$ and the eleventh has $U=V$,
 
 ## Independent enumeration
 
-Run `python3 -B crosscheck.py` from this directory for a second enumeration. It visits the prime factors in descending order, reconstructs the numerator from the full factorization at each node, and uses the larger prime cutoff 47. To see why that cutoff suffices, the total number of prime factors counted with multiplicity is at most 49 because $M<2^{50}$. Hence $U\le49M<47\#$. A prime factor of 53 or larger would force $V\ge47\#$ and exclude the candidate. The program visits 12,198,493 integers including 1, without the support-weight pruning used by the first verifier. It compares the complete computed list with the first implementation and exits with an error on any discrepancy.
+Run `python3 -B crosscheck.py` from this directory for a second enumeration. It visits the prime factors in descending order, reconstructs the numerator from the full factorization at each node, and uses the larger prime cutoff 47. To see why that cutoff suffices, the total number of prime factors counted with multiplicity is at most 49 because $M<2^{50}$. Hence $U\le49M<P(53)$. A prime factor of 53 or larger would force $V\ge P(53)$ and exclude the candidate. The program visits 12,198,493 integers including 1, without the support-weight pruning used by the first verifier. It compares the complete computed list with the first implementation and exits with an error on any discrepancy.
