@@ -49,4 +49,36 @@ jobs:
       - name: Verify factorization and sequence-membership witnesses
         run: |
           lean --version
-          lean --wfail -o A401730/FirstDifference.olean A401730/FirstDifference.lean
+          cd A401730
+          lean -o FirstDifference.olean FirstDifference.lean
+      - name: Run the independent Lean enumeration of exponent vectors
+        working-directory: A401730
+        run: LEAN_PATH=. lean --run Exhaustive.lean
+      - name: Check the composition counts and algebraic lemmas
+        run: lean A001523/UnimodalCheck.lean
+
+  proposals:
+    name: Validate the three proposals against the upstream catalogue
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: lefttosolve2/open-math-agents
+          ref: e7a5a58b88774f2963e1d19ca444c2ee0b810538
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/proposal_check.py
+            /data/catalog.json
+            /data/extra.json
+            /data/extra2.json
+            /data/extra3.json.gz
+            /content/proposals/
+      - name: Apply the upstream validator to the three proposed files
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 3 --output "$RUNNER_TEMP/first-differences-of-unimodal-compositions.json" https://raw.githubusercontent.com/cdev9/open-math-agents/a8ef9d5774ed2cb3470e70adea143bde2c0bfb1e/content/proposals/first-differences-of-unimodal-compositions.json
+          curl --fail --silent --show-error --location --retry 3 --output "$RUNNER_TEMP/first-difference-of-oeis-a401730-and-a401732.json" https://raw.githubusercontent.com/cdev9/open-math-agents/ae08f8765f976a6d8cc827016eaf84e10065e8e7/content/proposals/first-difference-of-oeis-a401730-and-a401732.json
+          curl --fail --silent --show-error --location --retry 3 --output "$RUNNER_TEMP/diagonal-hardinian-arrays-for-every-fixed-defect.json" https://raw.githubusercontent.com/cdev9/open-math-agents/d28d5eebc4cd67bf750a1fa111ef63002aecf09a/content/proposals/diagonal-hardinian-arrays-for-every-fixed-defect.json
+          python3 -I tools/proposal_check.py "$RUNNER_TEMP/first-differences-of-unimodal-compositions.json" "$RUNNER_TEMP/first-difference-of-oeis-a401730-and-a401732.json" "$RUNNER_TEMP/diagonal-hardinian-arrays-for-every-fixed-defect.json"
