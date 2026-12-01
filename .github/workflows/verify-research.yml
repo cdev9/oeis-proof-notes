@@ -1,0 +1,52 @@
+name: Verify the published research notes
+on:
+  push:
+    branches: [research-verification-2026-12-01]
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    name: Reproduce published calculations
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Check unimodal compositions through size 18
+        run: python3 -B A001523/verify.py
+      - name: Enumerate both complete OEIS prefixes
+        run: |
+          python3 -B A401730/verify.py
+          python3 -B A401730/crosscheck.py
+      - name: Check small Hardinian grids and leading constants
+        run: python3 -B hardinian-arrays/verify.py
+      - name: Compute both complete order-10 Toeplitz counts
+        run: |
+          c++ -std=c++17 -O3 -Wall -Wextra toeplitz-order-10/toeplitz-distinct.cpp -o "$RUNNER_TEMP/toeplitz"
+          "$RUNNER_TEMP/toeplitz"
+      - name: Verify finite cases in the three-town proof
+        run: python3 -B A263104/verify.py
+
+  lean:
+    name: Kernel-check witness lemmas
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Get the project-pinned Lean release
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 --output lean.tar.zst https://github.com/leanprover/lean4/releases/download/v4.33.1/lean-4.33.1-linux.tar.zst
+          echo '890afd185370f85666025b883914ab4f4b339136f8c96167b69cfb62aecaf235  lean.tar.zst' | sha256sum --check
+          tar --zstd -xf lean.tar.zst
+          echo "$RUNNER_TEMP/lean-4.33.1-linux/bin" >> "$GITHUB_PATH"
+      - name: Verify factorization and sequence-membership witnesses
+        run: |
+          lean --version
+          lean --wfail -o A401730/FirstDifference.olean A401730/FirstDifference.lean
