@@ -1,6 +1,11 @@
-# Two counting questions, two proofs
+# Research notes on integer sequences and counting
 
-These notes answer two questions from the On-Line Encyclopedia of Integer Sequences (OEIS). The first gives a rule that works for every whole number from 2 onward. The second finds the exact place where two lists of numbers stop matching.
+This repository collects research notes on integer sequences, with worked examples and code for checking the results.
+
+## December 1 research notes
+
+- [How many Hardinian grids are there?](hardinian-arrays/README.md) A proof of the growth formula for every fixed defect, including the first failure of the proposed pattern for the constant.
+- [Two exact counts for 10 × 10 Toeplitz matrices](toeplitz-order-10/README.md) Enumerating all 3,628,800 first rows gives a further term of A369831 and A369833.
 
 ## 1. Counting mountains made of numbers
 
